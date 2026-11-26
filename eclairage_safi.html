@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Éclairage Public - Ville de Safi</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --primary-dark: #003d80;
+            --secondary: #198754;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --dark: #212529;
+            --light: #f8f9fa;
+            --border: #dee2e6;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f0f2f5; color: #333; line-height: 1.5; padding-bottom: 40px; }
+        
+        header {
+            background: linear-gradient(135deg, #004085, #007bff);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 { font-size: 1.6rem; margin-bottom: 5px; }
+        header p { font-size: 0.95rem; opacity: 0.9; }
+
+        .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
+
+        /* Navigation Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: none;
+            background: white;
+            color: var(--dark);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,86,179,0.3);
+        }
+
+        /* Card Content */
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; color: #495057; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+        .row { display: flex; gap: 15px; flex-wrap: wrap; }
+        .col { flex: 1; min-width: 240px; }
+
+        /* Results Box */
+        .result-box {
+            background: #e7f3ff;
+            border-left: 5px solid var(--primary);
+            padding: 16px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #b8daff;
+        }
+        .result-item:last-child { border-bottom: none; }
+        .result-label { font-weight: 600; color: #004085; }
+        .result-value { font-weight: bold; font-size: 1.1rem; color: #002752; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .badge-success { background: #d1e7dd; color: #0f5132; }
+        .badge-warning { background: #fff3cd; color: #664d03; }
+        .badge-danger { background: #f8d7da; color: #842029; }
+
+        .btn-action {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .btn-action:hover { background: var(--primary-dark); }
+        .btn-print { background: var(--secondary); margin-top: 20px; }
+        .btn-print:hover { background: #146c43; }
+
+        /* Printable Report Styles */
+        @media print {
+            body { background: white; padding: 0; color: black; }
+            header, .tabs, .no-print, button { display: none !important; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            .card { box-shadow: none; border: none; padding: 0; }
+            #tab-report { display: block !important; }
+            #tab-dimensionnement, #tab-efficacite { display: none !important; }
+            .print-border { border: 1px solid #333; padding: 15px; margin-top: 10px; }
+        }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ced4da; padding: 8px 10px; text-align: left; font-size: 0.9rem; }
+        th { background: #e9ecef; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Commune de Safi - Service Éclairage Public</h1>
+        <p>Outil Pratique : Calculateur de Dimensionnement, Efficacité LED & Rapport Journalier</p>
+    </header>
+
+    <div class="container">
+        <!-- Navigation -->
+        <div class="tabs no-print">
+            <button class="tab-btn active" onclick="switchTab('tab-dimensionnement')">📏 1. Calculateur Rue & Candélabres</button>
+            <button class="tab-btn" onclick="switchTab('tab-efficacite')">💡 2. Efficacité Lumineuse LED</button>
+            <button class="tab-btn" onclick="switchTab('tab-report')">📝 3. Rapport de Chantier (Lotissement)</button>
+        </div>
+
+        <!-- TAB 1: DIMENSIONNEMENT -->
+        <div id="tab-dimensionnement" class="tab-content card">
+            <h2>📏 Dimensionnement de la Voirie (Règles EN 13201)</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 0.9rem;">
+                Entrez la largeur de la voie pour calculer automatiquement la hauteur recommandée du mât, l'espacement et la puissance du luminaire.
+            </p>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Largeur de la rue (L en mètres) :</label>
+                        <input type="number" id="dim-largeur" value="7" min="3" max="30" step="0.5" oninput="calculerDimensionnement()">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Type d'aménagement :</label>
+                        <select id="dim-type" onchange="calculerDimensionnement()">
+                            <option value="lotissement">Ruelle / Voie de Lotissement</option>
+                            <option value="distribution">Voie de distribution principale</option>
+                            <option value="boulevard">Boulevard urbain / Avenue</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-box">
+                <div class="result-item">
+                    <span class="result-label">Hauteur recommandée du mât (H) :</span>
+                    <span class="result-value" id="res-hauteur">7.0 m</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Espacement recommandé entre mâts (D) :</span>
+                    <span class="result-value" id="res-espacement">22 - 25 m</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Disposition conseillée :</span>
+                    <span class="result-value" id="res-disposition">Unilatérale (D'un seul côté)</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Puissance LED indicative :</span>
+                    <span class="result-value" id="res-puissance">50 W - 60 W (approx. 7 500 lm)</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 15px; font-size: 0.85rem; color: #555; background: #fff8e1; padding: 10px; border-radius: 6px;">
+                📌 <strong>Règle de contrôle pour Safi :</strong> En bord de mer, privilégier des candélabres galvanisés à chaud avec protection marine et une inclinaison de crosse de 0° à 5°.
+            </div>
+        </div>
+
+        <!-- TAB 2: EFFICACITE LUMINEUSE -->
+        <div id="tab-efficacite" class="tab-content card" style="display: none;">
+            <h2>💡 Calcul de l'Efficacité Lumineuse du Luminaire</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 0.9rem;">
+                Vérifiez la conformité de la fiche technique fournie par l'entreprise adjudicataire.
+            </p>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Flux lumineux total (en Lumens) :</label>
+                        <input type="number" id="eff-lumens" value="9000" min="500" max="50000" step="100" oninput="calculerEfficacite()">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Puissance électrique consommée (en Watts) :</label>
+                        <input type="number" id="eff-watts" value="60" min="10" max="500" step="5" oninput="calculerEfficacite()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Facteur de puissance (cos φ) déclaré :</label>
+                        <input type="number" id="eff-cos" value="0.95" min="0.5" max="1" step="0.01" oninput="calculerEfficacite()">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Température de couleur (Kelvin) :</label>
+                        <select id="eff-kelvin">
+                            <option value="3000">3000 K (Blanc chaud - Confortable)</option>
+                            <option value="4000" selected>4000 K (Blanc neutre - Recommandé voirie)</option>
+                            <option value="5700">5700 K (Blanc froid)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-box">
+                <div class="result-item">
+                    <span class="result-label">Efficacité lumineuse réelle :</span>
+                    <span class="result-value" id="res-efficacite">150.0 lm/W</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Verdict de Conformité :</span>
+                    <span id="res-verdict"><span class="badge badge-success">Excellente Qualité (Haute Efficacité)</span></span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Conformité Électrique (cos φ ≥ 0.90) :</span>
+                    <span id="res-cos-verdict" class="badge badge-success">Conforme (≥ 0.90)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: RAPPORT JOURNALIER -->
+        <div id="tab-report" class="tab-content card" style="display: none;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h2 style="border: none; justify-content: center;">ROYAUME DU MAROC - COMMUNE DE SAFI</h2>
+                <h3 style="color: var(--primary);">RAPPORT JOURNALIER D'AVANCEMENT DES TRAVAUX D'ÉCLAIRAGE PUBLIC</h3>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Nom du Lotissement / Projet :</label>
+                        <input type="text" id="rep-projet" placeholder="ex: Lotissement Al Bassatine">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Date du jour :</label>
+                        <input type="date" id="rep-date">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>Entreprise exécutante :</label>
+                        <input type="text" id="rep-entreprise" placeholder="ex: Ste Électro-Safi SARL">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Conditions Météo :</label>
+                        <select id="rep-meteo">
+                            <option>Ensoleillé / Beau temps</option>
+                            <option>Nuageux</option>
+                            <option>Vent fort / Humidité côtière</option>
+                            <option>Pluvieux (Chantier ralenti)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <h4 style="margin: 20px 0 10px; color: var(--primary-dark);">Avancement des Postes de Travaux (Quantités du Jour)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Désignation de la Tâche</th>
+                        <th style="width: 100px;">Unité</th>
+                        <th style="width: 140px;">Réalisé ce jour</th>
+                        <th>Remarques / Localisation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Fouilles en tranchée (0.40 x 0.80 m)</td>
+                        <td>Mètres (ml)</td>
+                        <td><input type="number" placeholder="ex: 120"></td>
+                        <td><input type="text" placeholder="Tranche 1 - Rue 4"></td>
+                    </tr>
+                    <tr>
+                        <td>Fourreaux TPC + Câble armé déroulé</td>
+                        <td>Mètres (ml)</td>
+                        <td><input type="number" placeholder="ex: 100"></td>
+                        <td><input type="text" placeholder="Câble U1000 ARVFV"></td>
+                    </tr>
+                    <tr>
+                        <td>Câblette de terre en cuivre nu posée</td>
+                        <td>Mètres (ml)</td>
+                        <td><input type="number" placeholder="ex: 100"></td>
+                        <td><input type="text" placeholder="Cuivre 29 mm²"></td>
+                    </tr>
+                    <tr>
+                        <td>Massifs d'ancrage en béton confectionnés</td>
+                        <td>Unité</td>
+                        <td><input type="number" placeholder="ex: 8"></td>
+                        <td><input type="text" placeholder="Béton dosé à 350 kg"></td>
+                    </tr>
+                    <tr>
+                        <td>Mâts / Candélabres levés et boulonnés</td>
+                        <td>Unité</td>
+                        <td><input type="number" placeholder="ex: 6"></td>
+                        <td><input type="text" placeholder="Hauteur 7 m"></td>
+                    </tr>
+                    <tr>
+                        <td>Luminaires LED posés et raccordés</td>
+                        <td>Unité</td>
+                        <td><input type="number" placeholder="ex: 6"></td>
+                        <td><input type="text" placeholder="LED 60W testés"></td>
+                    </tr>
+                    <tr>
+                        <td>Armoire de commande installée</td>
+                        <td>Unité</td>
+                        <td><input type="number" placeholder="ex: 1"></td>
+                        <td><input type="text" placeholder="Prise de terre: 6.5 Ω"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label>Réserves, Incidents ou Contraintes rencontrées :</label>
+                <textarea rows="3" placeholder="RAS ou mentionner tout obstacle rencontré sur le terrain (ex: croisement conduite RADEES, retard de livraison des candélabres...)"></textarea>
+            </div>
+
+            <div class="row" style="margin-top: 30px;">
+                <div class="col" style="text-align: center; border-top: 1px solid #999; padding-top: 10px;">
+                    <strong>Visa de l'Entreprise :</strong><br><br><br>
+                </div>
+                <div class="col" style="text-align: center; border-top: 1px solid #999; padding-top: 10px;">
+                    <strong>Visa du Responsable Éclairage Public (Safi) :</strong><br><br><br>
+                </div>
+            </div>
+
+            <button class="btn-action btn-print no-print" onclick="window.print()">🖨️ Imprimer le Rapport ou Exporter en PDF</button>
+        </div>
+    </div>
+
+    <script>
+        // Set today date
+        document.getElementById('rep-date').valueAsDate = new Date();
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        function calculerDimensionnement() {
+            const L = parseFloat(document.getElementById('dim-largeur').value) || 7;
+            const type = document.getElementById('dim-type').value;
+
+            let H = L;
+            if (H < 5) H = 5;
+            if (H > 12) H = 12;
+
+            let espacementMin = Math.round(H * 3.0);
+            let espacementMax = Math.round(H * 3.5);
+
+            let disposition = "Unilatérale (D'un seul côté)";
+            if (L > 8 && L <= 12) {
+                disposition = "Quinconce (En zigzag des 2 côtés)";
+            } else if (L > 12) {
+                disposition = "Bilatérale Face-à-face ou Terre-plein central";
+            }
+
+            let puissance = "40 W - 50 W (approx. 6 000 lm)";
+            if (H >= 7 && H < 9) {
+                puissance = "60 W - 70 W (approx. 9 000 lm)";
+            } else if (H >= 9) {
+                puissance = "90 W - 120 W (approx. 14 000 lm)";
+            }
+
+            document.getElementById('res-hauteur').innerText = H.toFixed(1) + " mètres";
+            document.getElementById('res-espacement').innerText = espacementMin + " à " + espacementMax + " mètres";
+            document.getElementById('res-disposition').innerText = disposition;
+            document.getElementById('res-puissance').innerText = puissance;
+        }
+
+        function calculerEfficacite() {
+            const lumens = parseFloat(document.getElementById('eff-lumens').value) || 0;
+            const watts = parseFloat(document.getElementById('eff-watts').value) || 1;
+            const cosPhi = parseFloat(document.getElementById('eff-cos').value) || 0.95;
+
+            const eff = (lumens / watts).toFixed(1);
+            document.getElementById('res-efficacite').innerText = eff + " lm/W";
+
+            const verdictEl = document.getElementById('res-verdict');
+            if (eff >= 140) {
+                verdictEl.innerHTML = '<span class="badge badge-success">Excellente Qualité (≥ 140 lm/W - Conforme Moderne)</span>';
+            } else if (eff >= 120) {
+                verdictEl.innerHTML = '<span class="badge badge-warning">Qualité Standard / Moyenne (120 - 140 lm/W)</span>';
+            } else {
+                verdictEl.innerHTML = '<span class="badge badge-danger">Faible Efficacité (< 120 lm/W - Matériel Obsolète/Refusé)</span>';
+            }
+
+            const cosVerdictEl = document.getElementById('res-cos-verdict');
+            if (cosPhi >= 0.90) {
+                cosVerdictEl.className = "badge badge-success";
+                cosVerdictEl.innerText = "Conforme (cos φ ≥ 0.90)";
+            } else {
+                cosVerdictEl.className = "badge badge-danger";
+                cosVerdictEl.innerText = "Non Conforme (cos φ < 0.90 - Facteur de puissance trop bas)";
+            }
+        }
+
+        // Initialize calculations
+        calculerDimensionnement();
+        calculerEfficacite();
+    </script>
+</body>
+</html>
