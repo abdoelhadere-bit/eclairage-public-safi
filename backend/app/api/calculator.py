@@ -63,6 +63,15 @@ def save_calculation(
 
     res = TechnicalCalculationResponse.model_validate(calc)
     res.disclaimer = results.disclaimer
+    res.normative_class = results.normative_class
+    res.target_lux_min = results.target_lux_min
+    res.target_lux_max = results.target_lux_max
+    res.estimated_lux = results.estimated_lux
+    res.compliance_status = results.compliance_status
+    res.recommended_height_m = results.recommended_height_m
+    res.recommended_spacing_m = results.recommended_spacing_m
+    res.recommended_arrangement = results.recommended_arrangement
+    res.recommended_power_w = results.recommended_power_w
     return res
 
 @router.get("/saved", response_model=List[TechnicalCalculationResponse])
@@ -79,7 +88,20 @@ def list_saved_calculations(
     results = []
     for c in calcs:
         r = TechnicalCalculationResponse.model_validate(c)
-        r.disclaimer = ""
+        try:
+            m = calculate_technical_metrics(CalculationInput.model_validate(c))
+            r.disclaimer = m.disclaimer
+            r.normative_class = m.normative_class
+            r.target_lux_min = m.target_lux_min
+            r.target_lux_max = m.target_lux_max
+            r.estimated_lux = m.estimated_lux
+            r.compliance_status = m.compliance_status
+            r.recommended_height_m = m.recommended_height_m
+            r.recommended_spacing_m = m.recommended_spacing_m
+            r.recommended_arrangement = m.recommended_arrangement
+            r.recommended_power_w = m.recommended_power_w
+        except Exception:
+            r.disclaimer = ""
         results.append(r)
     return results
 
@@ -93,7 +115,20 @@ def get_saved_calculation(
     if not calc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Calcul technique introuvable.")
     res = TechnicalCalculationResponse.model_validate(calc)
-    res.disclaimer = calculate_technical_metrics(CalculationInput.model_validate(calc)).disclaimer
+    try:
+        m = calculate_technical_metrics(CalculationInput.model_validate(calc))
+        res.disclaimer = m.disclaimer
+        res.normative_class = m.normative_class
+        res.target_lux_min = m.target_lux_min
+        res.target_lux_max = m.target_lux_max
+        res.estimated_lux = m.estimated_lux
+        res.compliance_status = m.compliance_status
+        res.recommended_height_m = m.recommended_height_m
+        res.recommended_spacing_m = m.recommended_spacing_m
+        res.recommended_arrangement = m.recommended_arrangement
+        res.recommended_power_w = m.recommended_power_w
+    except Exception:
+        pass
     return res
 
 @router.delete("/saved/{calc_id}")

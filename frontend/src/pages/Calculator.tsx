@@ -9,13 +9,14 @@ export const Calculator: React.FC = () => {
   // Entrées
   const [inputs, setInputs] = useState<CalculationInput>({
     title: 'Dimensionnement Voie Safi',
-    road_width_m: 7.0,
+    road_type: 'distribution',
+    road_width_m: 10.0,
     road_length_m: 250.0,
-    pole_height_m: 7.0,
-    pole_spacing_m: 25.0,
-    luminaire_power_w: 60.0,
-    luminaire_flux_lm: 9000.0,
-    number_of_rows: 1,
+    pole_height_m: 8.5,
+    pole_spacing_m: 30.0,
+    luminaire_power_w: 75.0,
+    luminaire_flux_lm: 11000.0,
+    number_of_rows: 2,
     operating_hours_per_day: 11.0,
     electricity_tariff_mad: 1.30,
     notes: '',
@@ -169,6 +170,23 @@ export const Calculator: React.FC = () => {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
+                <span>Usage & Classe Normative (Norme NM EN 13201)</span>
+                <span className="text-[11px] font-normal text-blue-600 font-mono">Norme Marocaine & Européenne</span>
+              </label>
+              <select
+                value={inputs.road_type || 'distribution'}
+                onChange={(e) => handleInputChange('road_type', e.target.value)}
+                className="w-full px-3 py-2.5 bg-blue-50/40 border border-blue-200 rounded-lg text-sm text-slate-800 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              >
+                <option value="distribution">Voie de distribution / Lotissement (Classe M4 / C3 — Cible 15 à 20 Lux)</option>
+                <option value="principale">Artère urbaine principale (Classe M3 / C2 — Cible 20 à 30 Lux)</option>
+                <option value="residentielle">Voie résidentielle / Desserte locale (Classe M5 / P2 — Cible 10 à 15 Lux)</option>
+                <option value="conflit">Zone de conflit / Carrefour / Rond-point (Classe C1 / C2 — Cible 25 à 35 Lux)</option>
+              </select>
+            </div>
+
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">
                 Largeur de la chaussée (L)
@@ -381,6 +399,81 @@ export const Calculator: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Analyse Normative NM EN 13201 & Éclairement (Lux) */}
+                {result.normative_class && (
+                  <div className="bg-slate-950/80 p-4 rounded-xl border border-blue-900/60 space-y-3">
+                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                      <span className="text-xs font-semibold text-blue-300">
+                        Norme NM EN 13201 & Éclairement
+                      </span>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${
+                        result.compliance_status === 'CONFORME'
+                          ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
+                          : result.compliance_status === 'SOUS_DIMENSIONNE'
+                          ? 'bg-rose-950 text-rose-300 border-rose-800'
+                          : 'bg-amber-950 text-amber-300 border-amber-800'
+                      }`}>
+                        {result.compliance_status === 'CONFORME'
+                          ? '✓ Conforme Norme'
+                          : result.compliance_status === 'SOUS_DIMENSIONNE'
+                          ? '⚠ Sous-éclairé'
+                          : 'ℹ Sur-éclairé'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block text-[11px]">Cible Normative :</span>
+                        <span className="text-sm font-bold text-white mt-0.5 block">
+                          {result.target_lux_min} à {result.target_lux_max} Lux
+                        </span>
+                        <span className="text-[10px] text-slate-400 truncate block mt-0.5" title={result.normative_class}>
+                          {result.normative_class.split('(')[0]}
+                        </span>
+                      </div>
+
+                      <div className="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+                        <span className="text-slate-400 block text-[11px]">Éclairement Estimé :</span>
+                        <span className={`text-sm font-extrabold mt-0.5 block ${
+                          result.compliance_status === 'CONFORME'
+                            ? 'text-emerald-400'
+                            : result.compliance_status === 'SOUS_DIMENSIONNE'
+                            ? 'text-rose-400'
+                            : 'text-amber-400'
+                        }`}>
+                          ~ {result.estimated_lux} Lux (Em)
+                        </span>
+                        <span className="text-[10px] text-slate-400 block mt-0.5">
+                          Méthode flux (MF=0.80)
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Recommandations géométriques pour cette largeur */}
+                    <div className="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/80 text-[11px] space-y-1">
+                      <span className="font-semibold text-slate-300 block mb-1">
+                        Guide d'implantation (Voie {inputs.road_width_m} m) :
+                      </span>
+                      <div className="flex justify-between text-slate-400">
+                        <span>Hauteur recommandée (H) :</span>
+                        <span className="text-slate-200 font-medium">{result.recommended_height_m}</span>
+                      </div>
+                      <div className="flex justify-between text-slate-400">
+                        <span>Espacement recommandé (S) :</span>
+                        <span className="text-slate-200 font-medium">{result.recommended_spacing_m}</span>
+                      </div>
+                      <div className="flex justify-between text-slate-400">
+                        <span>Disposition conseillée :</span>
+                        <span className="text-slate-200 font-medium">{result.recommended_arrangement}</span>
+                      </div>
+                      <div className="flex justify-between text-slate-400">
+                        <span>Puissance conseillée :</span>
+                        <span className="text-slate-200 font-medium">{result.recommended_power_w}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Facture et Énergie */}
                 <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-2">
                   <div className="flex justify-between text-xs">
@@ -478,6 +571,7 @@ export const Calculator: React.FC = () => {
                   <th className="py-2.5 px-3">Mâts (H x S)</th>
                   <th className="py-2.5 px-3">LED (W / lm)</th>
                   <th className="py-2.5 px-3">Efficacité</th>
+                  <th className="py-2.5 px-3">Éclairement (Lux)</th>
                   <th className="py-2.5 px-3">Mâts Est.</th>
                   <th className="py-2.5 px-3">Facture/an</th>
                   <th className="py-2.5 px-3 text-right">Actions</th>
@@ -501,6 +595,9 @@ export const Calculator: React.FC = () => {
                     </td>
                     <td className="py-2.5 px-3 font-bold text-amber-700">
                       {c.luminous_efficacy_lm_w} lm/W
+                    </td>
+                    <td className="py-2.5 px-3 font-bold text-blue-700 whitespace-nowrap">
+                      {c.estimated_lux ? `~ ${c.estimated_lux} Lux` : '-'}
                     </td>
                     <td className="py-2.5 px-3 font-bold text-slate-900">
                       {c.estimated_poles_count} U

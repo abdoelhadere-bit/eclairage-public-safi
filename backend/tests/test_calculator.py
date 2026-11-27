@@ -111,6 +111,37 @@ def test_calculator_validation_edge_cases(invalid_field, invalid_value):
         pass
 
 
+def test_calculator_10m_road_normative_en13201():
+    """Vérification spécifique pour une chaussée de 10 mètres selon NM EN 13201 (Lotissement Safi)"""
+    input_data = CalculationInput(
+        road_type="distribution",
+        road_width_m=10.0,
+        road_length_m=300.0,
+        pole_height_m=8.5,
+        pole_spacing_m=30.0,
+        luminaire_power_w=75.0,
+        luminaire_flux_lm=11000.0,
+        number_of_rows=2, # Quinconce
+        operating_hours_per_day=11.0,
+        electricity_tariff_mad=1.30
+    )
+    result = calculate_technical_metrics(input_data)
+
+    # Classe M4 / C3
+    assert "M4 / C3" in result.normative_class
+    assert result.target_lux_min == 15.0
+    assert result.target_lux_max == 20.0
+
+    # Recommandations spécifiques largeur 10m
+    assert "8.0 à 9.0 m" in result.recommended_height_m
+    assert "28 à 32 m" in result.recommended_spacing_m
+    assert "Quinconce" in result.recommended_arrangement
+
+    # Estimation Lux et statut
+    assert result.estimated_lux > 0
+    assert result.compliance_status in ["CONFORME", "SOUS_DIMENSIONNE", "SUR_ECLAIRE"]
+
+
 def test_api_calculator_routes(client, auth_headers):
     # Route de calcul
     resp = client.post("/api/calculator/calculate", json={

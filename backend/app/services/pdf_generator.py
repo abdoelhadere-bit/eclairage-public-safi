@@ -424,8 +424,57 @@ def generate_calculation_pdf(calc: TechnicalCalculation, settings: AppSettings) 
     story.append(t_outputs)
     story.append(Spacer(1, 10))
 
+    # 3. Analyse Normative NM EN 13201 & Éclairement
+    from app.schemas.calculator import CalculationInput
+    from app.services.calculator import calculate_technical_metrics
+    try:
+        norm_metrics = calculate_technical_metrics(CalculationInput(
+            road_width_m=calc.road_width_m,
+            road_length_m=calc.road_length_m,
+            pole_height_m=calc.pole_height_m,
+            pole_spacing_m=calc.pole_spacing_m,
+            luminaire_power_w=calc.luminaire_power_w,
+            luminaire_flux_lm=calc.luminaire_flux_lm,
+            number_of_rows=calc.number_of_rows,
+            operating_hours_per_day=calc.operating_hours_per_day,
+            electricity_tariff_mad=calc.electricity_tariff_mad
+        ))
+    except Exception:
+        norm_metrics = None
+
+    if norm_metrics:
+        story.append(Paragraph("3. Analyse Normative & Éclairement Indicatif (NM EN 13201)", styles['SectionHeading']))
+        norm_data = [
+            [Paragraph("<b>Critère Normatif</b>", styles['TableHeader']), Paragraph("<b>Valeur & Cible</b>", styles['TableHeader']), Paragraph("<b>Recommandation Technique</b>", styles['TableHeader'])],
+            [
+                Paragraph("<b>Classe Normative Retenue</b>", styles['TableCell']),
+                Paragraph(norm_metrics.normative_class, styles['TableCell']),
+                Paragraph(f"Cible requise : <b>{norm_metrics.target_lux_min} à {norm_metrics.target_lux_max} Lux</b>", styles['TableCell'])
+            ],
+            [
+                Paragraph("<b>Éclairement Moyen Estimé (Em)</b>", styles['TableCell']),
+                Paragraph(f"<b>~ {norm_metrics.estimated_lux} Lux</b>", styles['TableCell']),
+                Paragraph(f"Statut : <b>{norm_metrics.compliance_status}</b> (MF=0.80 côtier)", styles['TableCell'])
+            ],
+            [
+                Paragraph(f"<b>Guide d'Implantation (L = {calc.road_width_m} m)</b>", styles['TableCell']),
+                Paragraph(f"Mâts : {norm_metrics.recommended_height_m}<br/>Espacement : {norm_metrics.recommended_spacing_m}", styles['TableCell']),
+                Paragraph(f"Disposition : {norm_metrics.recommended_arrangement}<br/>Puissance conseillée : {norm_metrics.recommended_power_w}", styles['TableCell'])
+            ],
+        ]
+        t_norm = Table(norm_data, colWidths=[180, 160, 180])
+        t_norm.setStyle(TableStyle([
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#0284c7')), # Bleu ciel foncé
+            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
+            ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f0f9ff')]),
+            ('TOPPADDING', (0,0), (-1,-1), 4),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ]))
+        story.append(t_norm)
+        story.append(Spacer(1, 10))
+
     if calc.notes:
-        story.append(Paragraph("3. Notes & Contexte Spécifique", styles['SectionHeading']))
+        story.append(Paragraph("4. Notes & Contexte Spécifique", styles['SectionHeading']))
         story.append(Paragraph(calc.notes.replace('\n', '<br/>'), styles['NotesText']))
         story.append(Spacer(1, 10))
 

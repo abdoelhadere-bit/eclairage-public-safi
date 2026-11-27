@@ -107,6 +107,7 @@ export interface DailyReportDetail extends DailyReportSummary {
 export interface CalculationInput {
   title?: string;
   project_id?: number;
+  road_type?: string;
   road_width_m: number;
   road_length_m: number;
   pole_height_m: number;
@@ -126,6 +127,15 @@ export interface CalculationResult {
   daily_consumption_kwh: number;
   annual_consumption_kwh: number;
   annual_cost_mad: number;
+  normative_class?: string;
+  target_lux_min?: number;
+  target_lux_max?: number;
+  estimated_lux?: number;
+  compliance_status?: string;
+  recommended_height_m?: string;
+  recommended_spacing_m?: string;
+  recommended_arrangement?: string;
+  recommended_power_w?: string;
   disclaimer: string;
 }
 
